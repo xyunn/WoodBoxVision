@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WoodBox Vision · V60 视觉工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 30 9 16 17 2 9ZM2 12 15 20V31L2 23ZM30 12 17 20V31L30 23Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/ui.css?v=38">
+  <link rel="stylesheet" href="/static/studio.css?v=44">
+  <link rel="stylesheet" href="/static/scenes.css?v=42">
+  <link rel="stylesheet" href="/static/review.css?v=41">
+  <link rel="stylesheet" href="/static/decisions.css?v=51">
+  <link rel="stylesheet" href="/static/interactive.css?v=41">
+  <link rel="stylesheet" href="/static/step_cloud.css?v=50">
+</head>
+<body>
+<main>
+  <aside id="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="29" height="29" fill="currentColor" aria-hidden="true">
+        <path d="M16 1 30 9 24 12.5 10 4.5ZM8 5.6 22 13.6 16 17 2 9ZM2 11.4 8 14.8V23L10 24.2V16L15 19V31L2 23ZM30 11.4 17 19V31L30 23Z"/>
+      </svg>
+      WoodBox Vision
+      <span class="spacer"></span><button id="hideSide" class="plain" aria-label="收起侧栏" title="收起侧栏"></button>
+    </div>
+    <div id="asideHead">
+      <label class="eyebrow" for="batch">数据批次</label>
+      <select id="batch"></select>
+      <div class="tabs" id="cams"><button data-c="">全部</button><button data-c="FemtoBolt">Femto Bolt</button><button data-c="435le">435Le</button></div>
+      <div class="search"><input id="q" type="search" placeholder="搜索帧号或文件名" aria-label="搜索帧号或文件名"></div>
+      <div id="sceneFilter"></div>
+      <div class="split"><span id="total"></span><select id="view" aria-label="帧筛选"><option>所有状态</option><option>有参考点</option><option>仅有位姿</option><option>无有效位姿</option><option>待处理</option><option>运行异常</option></select></div>
+    </div>
+    <div id="list"></div>
+    <div id="progress"></div>
+    <footer class="row"><span id="health" class="online">正在连接</span><span class="spacer"></span><span id="runVersion"></span></footer>
+  </aside>
+  <div id="workspace">
+    <header class="row">
+      <button id="showSide" class="plain" aria-label="展开侧栏" title="展开侧栏"></button>
+      <h1 id="frameName">正在载入</h1><span id="camLabel"></span>
+      <div class="row navigation">
+        <button class="plain" id="prev" aria-label="上一帧" title="上一帧（←）"></button>
+        <span id="pos"></span>
+        <button class="plain" id="next" aria-label="下一帧" title="下一帧（→）"></button>
+      </div>
+      <div class="spacer"></div>
+      <a id="report" href="#" hidden target="_blank" rel="noopener">抓取边复核 ↗</a>
+      <details id="exports">
+        <summary class="button">导出</summary>
+        <div class="menu">
+          <a id="csv">批次位姿 CSV</a>
+          <a id="json" download>本帧结果 JSON</a>
+          <a id="trace" download>原始候选记录</a>
+          <a id="plyDownload" download>实例点云 PLY</a>
+        </div>
+      </details>
+      <button class="primary" id="import">批量导入</button>
+    </header>
+    <div id="empty" hidden></div>
+    <div id="content" hidden>
+      <div id="sceneTags"></div>
+      <div class="row process">
+        <nav id="flow" aria-label="分割流程"></nav>
+        <div class="row analysisActions">
+          <button id="walk" disabled>逐步分析</button>
+          <button id="reviewBtn" disabled>人工复核</button>
+        </div>
+      </div>
+      <div class="viewer">
+        <section>
+          <div class="row viewhead">
+            <strong id="rgbTitle">RGB 分割</strong>
+            <span class="spacer"></span>
+            <a class="plain" id="rgbDownload" download title="下载当前 RGB 叠加图" aria-label="下载 RGB 图"></a>
+            <button class="plain" id="zoomRgb" aria-label="放大 RGB 图像" title="放大图像"></button>
+          </div>
+          <div class="screen" id="rgbScreen"><img id="rgb" alt="木箱图像"><svg id="overlay"></svg></div>
+        </section>
+        <section>
+          <div class="row viewhead">
+            <strong id="cloudTitle">点云分割</strong>
+            <span class="spacer"></span>
+            <button class="switch" id="orbitBtn" aria-pressed="false" title="查看带有分割着色的整帧点云">交互 3D</button>
+            <button class="plain" id="cloudSave" title="下载当前点云图" aria-label="下载点云图"></button>
+            <button class="plain" id="zoomCloud" aria-label="放大点云" title="放大点云"></button>
+          </div>
+          <div class="screen" id="cloudScreen"><img id="cloud" alt="点云投影"><svg id="pointOverlay"></svg></div>
+          <div id="orbitSlot">
+            <div id="orbit" class="screen" hidden>
+              <canvas title="拖动旋转 · 滚轮缩放 · Shift 拖动平移 · 点击选箱或查看 XYZ · 双击复位" id="scene" aria-label="整帧点云。拖动旋转，滚轮缩放，按住 Shift 拖动平移，点击选箱或读取 XYZ。"></canvas>
+              <div class="row tools">
+                <button data-cloud-mode="full" aria-pressed="true" title="整帧原始点云上叠加分割结果">整帧分割</button>
+                <button data-cloud-mode="raw" aria-pressed="false" title="全部有效点的原始颜色">原色</button>
+                <button data-cloud-mode="only" aria-pressed="false" title="只查看已导出的实例点云">仅实例</button>
+                <label title="在整帧中标记未通过几何定位的候选"><input type="checkbox" id="showRejected3d"> 拒绝区域</label>
+                <button class="plain" id="reset3d" title="返回相机视角" aria-label="复位视角"></button>
+              </div>
+              <button id="sceneRetry" hidden>重新载入点云</button>
+              <span id="cloudInfo" role="status"></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="row below">
+        <div class="row legend" id="legend"></div>
+        <span class="spacer"></span>
+        <button class="switch" id="isolate" aria-pressed="false">聚焦所选</button>
+      </div>
+      <div class="lower">
+        <section class="tablePanel">
+          <div class="row titlebar"><h2>木箱候选</h2><span class="count" id="afterCount"></span><span class="spacer"></span>
+            <select id="state" aria-label="候选筛选"><option>全部候选</option><option>参考点通过</option><option>仅有位姿</option><option>已拒绝</option></select>
+          </div>
+          <div class="table-scroll">
+            <table id="candidates"><thead><tr><th>编号</th><th>SAM3 置信度</th><th>状态</th><th>判定依据</th><th></th></tr></thead><tbody id="body"></tbody></table>
+          </div>
+        </section>
+        <section class="inspector">
+          <div class="row titlebar">
+            <h2 id="who">候选详情</h2><span id="status"></span><span class="spacer"></span>
+            <button class="plain" id="copy" title="复制所选实例数据" aria-label="复制所选实例数据"></button>
+          </div>
+          <div id="details" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<dialog id="walkthrough">
+<div class="walkHead row"><h2>逐步分析</h2><span id="walkName"></span><div class="spacer"></div><a id="auditFile">导出测量记录</a><button id="exitWalk" class="icon" aria-label="关闭分析">×</button></div>
+<div class="walkLayout">
+<div class="rail"><label for="chooseBox">当前候选</label><select id="chooseBox"></select><nav id="steps"></nav></div>
+<div id="paper"><div id="stepBody">
+<div class="row walkNav">
+  <div><span class="mini" id="walkIndex"></span><h2 id="topic"></h2></div>
+  <div class="row stepActions">
+    <button id="measureToggle" type="button" aria-expanded="false" aria-controls="readings more">测量详情</button>
+    <button id="backStep">上一步</button><button class="primary" id="forwardStep">下一步</button>
+  </div>
+</div>
+<p id="method"></p>
+<div class="workbench"><section><div id="stepTools" class="row">
+  <div class="choice" role="group" aria-label="步骤视图"><button id="showStepCloud" aria-pressed="true">点云 3D</button><button id="showStepRGB" aria-pressed="false">RGB</button></div>
+  <div id="rawChooser"></div><div id="stepExports" class="row" hidden></div>
+  <span class="spacer"></span><button id="contourToggle" hidden>隐藏轮廓点</button><button id="stepTilt">斜视</button><button id="stepHome">复位</button><button id="stepBigger" title="放大本步视图" aria-label="放大本步视图"></button>
+</div>
+<div id="stepSlot"><div id="visual" class="screen"><img id="diagram" alt="RGB 对照" hidden><canvas id="stepXYZ" aria-label="当前步骤的实测点云，拖动旋转，点选查 XYZ"></canvas><svg id="marks"></svg><span id="stepStatus" role="status"></span><button id="stepRetry" hidden>重新加载</button></div></div>
+<small id="stepHelp"></small><p id="figureNote"></p></section>
+<section id="readings"></section></div>
+<div id="more" hidden></div></div>
+</div></div></dialog>
+<dialog id="zoom"><button class="icon" id="closeZoom" aria-label="关闭大图">×</button><div id="zoomContent"></div></dialog>
+<dialog id="modal">
+<div class="row titlebar"><h2>批量导入</h2><span class="spacer"></span><button class="icon" id="close" aria-label="关闭">×</button></div>
+<div class="form">
+<label>批次名称<input id="title" placeholder="可选，默认按批次编号命名" maxlength="60"></label>
+<div id="drop"><strong>拖放 RGB 图片和 PLY 点云到这里</strong><p>可分次选择多个文件，已入库的照片可直接找回点云</p><div class="row"><button id="pick">选择文件</button><button id="folder">选择文件夹</button></div></div>
+<input hidden type="file" id="files" multiple accept=".jpg,.jpeg,.png,.ply"><input hidden type="file" multiple webkitdirectory id="dir">
+<div class="row"><span id="count"></span><span class="spacer"></span><button class="plain" id="clear">清空</button></div>
+<div class="row"><label>相机 <select id="camera"><option value="auto">从原始索引识别</option><option value="FemtoBolt">Femto Bolt</option><option value="435le">435Le</option></select></label><label><input type="checkbox" id="meters"> 新点云的 XYZ 单位为米</label></div>
+<p class="help">新数据请指定相机。使用同名 JPG / PNG 与按像素排列的二进制 XYZRGB PLY，可带 _RGB 和 _PLY 后缀。上传后检查点阵、投影和颜色。未通过的文件会单列，不参与推理。</p>
+<div id="feedback" aria-live="polite"></div>
+<div class="row actions"><button id="pair">检查配对</button><button class="primary" id="start" disabled>开始识别</button></div></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/static/contour.js?v=53"></script>
+<script src="/static/template_fit.js?v=13"></script>
+<script src="/static/app.js?v=69"></script>
+<script src="/static/overlays.js?v=44"></script>
+<script src="/static/geometry_rules.js?v=64"></script>
+<script src="/static/decisions.js?v=52"></script>
+<script src="/static/step_cloud.js?v=63"></script>
+<script src="/static/analysis.js?v=73"></script>
+<script src="/static/cloud.js?v=61"></script>
+<script src="/static/scenes.js?v=42"></script>
+<script src="/static/review.js?v=42"></script>
+<script src="/static/import.js?v=44"></script>
+</body>
+</html>
+

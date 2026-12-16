@@ -1,0 +1,23 @@
+/* Shared scene controls remain reachable in the review dialog and the enlarged view. */
+#orbit {isolation:isolate;background:#16191c;container-type:inline-size}
+#orbit .tools {inset:8px 8px auto auto;display:flex;gap:0;padding:3px;
+  background:rgba(20,23,26,.85);box-shadow:0 1px 5px #0002;backdrop-filter:blur(8px);
+  border:1px solid #ffffff24;border-radius:11px;line-height:1;color:#eee}
+#orbit .tools button {font:500 12px/1.25 -apple-system,system-ui,sans-serif;color:inherit;
+  background:transparent;border:none;border-radius:8px;padding:5px 8px}
+#orbit .tools button:hover {background:#ffffff20}
+#orbit .tools button[aria-pressed=true] {background:white;color:#171717}
+#orbit .tools .plain {width:26px;height:25px;padding:0}
+#orbit .tools label {margin:0 6px 0 4px;padding:0 4px 0 9px;border-left:1px solid #ffffff38;font-size:12px}
+#orbit .tools input {width:12px;height:12px}
+#cloudInfo {color:#fff;letter-spacing:.04px;bottom:8px;max-width:calc(100% - 16px);left:8px;line-height:1.45;backdrop-filter:blur(6px)}
+#orbit[data-ready=false] #cloudInfo {background:#14191bda}
+#sceneRetry {position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:white;color:#171717}
+#zoom #orbit .tools {right:62px;top:9px}
+#orbitSlot:empty{display:none}
+@container (max-width:406px){
+ #orbit .tools {top:4px;right:4px;padding:2px}
+ #orbit .tools button {font-size:11px;padding:5px}
+ #orbit .tools label {font-size:11px;padding:0 4px 0 5px;margin:0}
+ #cloudInfo {font-size:10.5px;left:5px;bottom:5px;padding:3px 6px}
+}

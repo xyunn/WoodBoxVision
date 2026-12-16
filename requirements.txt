@@ -1,0 +1,11 @@
+-r requirements-view.txt
+# GPU inference. The CLIP source and vocabulary are included in .sam3_deps.
+torch==2.14.1
+torchvision==0.29.2
+ultralytics==8.4.210
+ultralytics-thop==2.2.5
+ftfy==6.3.1
+regex==2026.9.29
+tqdm==4.70.1
+timm==1.0.27
+PyYAML==6.0.3

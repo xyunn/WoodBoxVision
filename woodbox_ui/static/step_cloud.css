@@ -1,0 +1,67 @@
+/* Step view is an independent measurement-grid renderer. */
+#stepTools{gap:6px;margin:0 0 10px;flex-wrap:wrap}
+#stepTools .choice{display:flex;border-radius:20px;background:#f1f2f3;padding:3px;gap:2px}
+#stepTools button{font-size:12px;padding:6px 11px;border-color:#e7e7e7}
+#stepTools .choice button{border:0;background:transparent;color:#626262}
+#stepTools .choice button[aria-pressed=true]{color:#151515;background:white;font-weight:600;box-shadow:0 1px 3px #0001}
+#stepBigger svg{display:block}
+#visual.stage3d,#visual.stage3d svg path{cursor:grab;touch-action:none}
+#visual.stage3d:active{cursor:grabbing}
+#visual.stage3d svg{pointer-events:none}
+#stepStatus{position:absolute;bottom:9px;left:10px;max-width:calc(100% - 20px);font:500 11px/1.4 var(--mono);color:#fff;background:rgba(18,21,24,.8);border-radius:7px;padding:4px 7px;pointer-events:none}
+#stepRetry{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px}
+#stepHelp{font-size:11px;color:#787878;margin-top:7px;display:block}
+#visual.stage3d canvas{display:block}
+#zoom #visual.stage3d{height:auto;max-height:85dvh;border-radius:0}
+#paper .projectionNote{font-size:14px;color:#79510e;background:#fff7e7;padding:15px 17px;border-radius:14px;line-height:1.55;margin:0 0 8px}
+#backOcclusion{margin-bottom:12px}
+.hideContourSamples .contourSamples{display:none}
+
+
+/* Keep the original image aspect ratio so the point picker stays aligned. */
+#paper {padding-block:18px 16px}
+#walkthrough .walkNav {justify-content:space-between;gap:10px;flex-wrap:wrap}
+#walkthrough #topic {font-size:24px;margin:3px 0 0;letter-spacing:-.5px}
+#walkthrough #method {margin:6px 0 15px;line-height:1.6}
+#walkthrough .stepActions {gap:8px}
+#measureToggle {color:#535353;background:transparent;border-color:transparent;padding-inline:8px}
+#measureToggle:hover,#measureToggle[aria-expanded=true] {background:#f1f1f1;color:#161616}
+#stepBody {margin-inline:auto}
+#paper:not(.showMeasures):not(.hasResult) #stepBody {
+  max-width:max(570px,calc((min(94dvh,930px) - 287px)*var(--stepRatio)));
+}
+#walkthrough .workbench:has(#readings[hidden]) {grid-template-columns:minmax(0,1fr)}
+#walkthrough .workbench:has(#readings[hidden]) #visual {max-width:none}
+#paper:not(.showMeasures) :is(.measureDetails,#stepHelp,.ruleNote,.replaySource,.retry),
+#paper:not(.showMeasures) .ruleCard.success,
+#paper:not(.showMeasures) .ruleRows:has(.miss) tbody tr:not(.miss),
+#paper.showMeasures .poseSummary,#figureNote:empty {display:none}
+#paper .poseSummary .measure span {flex-shrink:1}
+#paper .poseSummary .measure b {font-size:13px}
+#paper .measureDetails:not(:first-child) {margin-top:16px}
+#more {padding-top:18px}
+#stepExports {gap:14px;flex-wrap:wrap;font-size:13px;margin-inline-start:8px}
+#stepTools #rawChooser:empty {display:none}
+#stepTools #rawChooser:not(:empty) {flex:1 1 242px;max-width:360px;margin:0 0 0 8px;flex-wrap:nowrap;min-width:0}
+#stepTools #rawPick {width:0}
+#stepTools #rawChooser label {flex:none}
+#stepExports a {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  #stepTools #rawChooser:not(:empty),#stepExports {order:1;flex-basis:100%;margin:6px 0 0;max-width:none}
+  #walkthrough #topic {font-size:20px}
+  #walkthrough .stepActions {gap:5px}
+  #walkthrough .stepActions button {font-size:12px;padding:7px 10px}
+  #walkthrough #method {font-size:13px;margin-bottom:12px}
+  #walkthrough #paper {padding:14px}
+  #walkthrough #stepTools {gap:4px}
+  #walkthrough #stepTools button {padding-inline:8px}
+}
+
+@media(max-width:550px){
+  #walkthrough .walkNav {display:grid;grid-template-columns:1fr auto;gap:5px}
+  #walkthrough .walkNav>div:first-child {display:contents}
+  #walkthrough #topic {grid-column:1/-1;grid-row:2}
+  #walkthrough #walkIndex {font-size:11px}
+  #walkthrough .stepActions {gap:3px}
+  #walkthrough .stepActions button {padding:6px 8px}
+}

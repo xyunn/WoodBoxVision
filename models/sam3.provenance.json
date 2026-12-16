@@ -1,0 +1,8 @@
+{
+  "checkpoint": "sam3.pt",
+  "source": "https://www.modelscope.cn/models/facebook/sam3",
+  "revision": "f8ee5d16d5c30d0e87b1d22cbd358ce97761df56",
+  "size_bytes": 3450062241,
+  "sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "backend": "Ultralytics SAM3SemanticPredictor"
+}
